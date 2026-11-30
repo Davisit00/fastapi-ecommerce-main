@@ -10,7 +10,7 @@ def get_all(db: Session) -> list[Product]:
     """Obtener todas las productos"""
 
     # SELECT * FROM categories ORDER BY id
-    return db.scalars(select(Product).order_by(Product.id))
+    return list(db.scalars(select(Product).order_by(Product.id)))
 
 
 def get_by_id(db: Session, product_id: int) -> Optional[Product]:

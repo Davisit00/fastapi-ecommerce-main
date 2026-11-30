@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 import src.repositories.category as categories_repo
 from src.db.session import get_db
 from src.schemas.category import CategoryCreate, CategoryUpdate, CategoryRead
+from src.middlewares.auth import require_admin
 
 logger = logging.getLogger('uvicorn.error')
 logger.setLevel(logging.DEBUG)
@@ -26,14 +27,20 @@ def get_category(category_id: int, db: Session = Depends(get_db)) -> CategoryRea
     return category
 
 
-@router.post('/categories')
+@router.post(
+    '/categories',
+    dependencies=[Depends(require_admin)],
+)
 def create_category(category: CategoryCreate, db: Session = Depends(get_db)) -> CategoryRead:
     if categories_repo.get_by_name(db, category.name):
         return JSONResponse({'message': 'El nombre de la categoria ya existe'}, status_code=409)
     return categories_repo.create(db, category.model_dump())
 
 
-@router.put('/categories/{id}')
+@router.put(
+    '/categories/{category_id}',
+    dependencies=[Depends(require_admin)],
+)
 def update_category(category_id: int, category: CategoryUpdate, db: Session = Depends(get_db)) -> CategoryRead:
     # Revisar siel id de categoria existe
     current = categories_repo.get_by_id(db, category_id) 
@@ -55,7 +62,10 @@ def update_category(category_id: int, category: CategoryUpdate, db: Session = De
     return categories_repo.update(db, current, changes)
 
 
-@router.delete('/categories/{id}')
+@router.delete(
+    '/categories/{category_id}',
+    dependencies=[Depends(require_admin)],
+)
 def delete_category(category_id: int, db: Session = Depends(get_db)) -> dict:
     # Verificar que exista la categoria
     category = categories_repo.get_by_id(db, category_id)

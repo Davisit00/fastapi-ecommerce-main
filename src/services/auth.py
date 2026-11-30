@@ -7,6 +7,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from src.core.config import settings
+from src.models.user import User
 from src.repositories import user as user_repository
 from src.schemas.user import TokenResponse, UserLogin, UserRegister
 
@@ -61,3 +62,7 @@ def login_user(db: Session, payload: UserLogin) -> TokenResponse:
         algorithm='HS256',
     )
     return TokenResponse(access_token=token)
+
+
+def get_user_by_id(db: Session, user_id: int) -> User | None:
+    return user_repository.get_by_id(db, user_id)
