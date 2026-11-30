@@ -59,3 +59,15 @@ def delete(db: Session, product: Product) -> None:
 
     db.delete(product)
     db.commit()
+
+
+def get_many_for_update(db: Session, product_ids: list[int]) -> list[Product]:
+    """Obtener varios productos para actualizar"""
+
+    statement = (
+        select(Product)
+        .where(Product.id.in_(product_ids))
+        .order_by(Product.id)
+        .with_for_update()
+    )
+    return list(db.scalars(statement))

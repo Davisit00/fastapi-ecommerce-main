@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 from src.core.config import settings
 from src.db.session import get_db
 from src.models.user import User
+from src.schemas.user import UserRead
 from src.services import auth as auth_service
 
 bearer_scheme = HTTPBearer(auto_error=False)
@@ -48,12 +49,12 @@ def get_current_user(
     if user is None:
         raise _unauthorized()
 
-    return user
+    return UserRead.model_validate(user)
 
 
 def require_admin(
-    current_user: User = Depends(get_current_user),
-) -> User:
+    current_user: UserRead = Depends(get_current_user),
+) -> UserRead:
     if current_user.role != 'admin':
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
